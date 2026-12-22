@@ -1,0 +1,13 @@
+{
+  "eventId": "99999999-9999-9999-9999-999999999999",
+  "eventType": "PaymentTimedOut",
+  "paymentId": "66666666-6666-6666-6666-666666666666",
+  "orderId": "22222222-2222-2222-2222-222222222222",
+  "customerId": "33333333-3333-3333-3333-333333333333",
+  "status": "TIMED_OUT",
+  "amount": 42.50,
+  "currency": "USD",
+  "gatewayReference": null,
+  "failureReason": "Payment gateway outcome remains unknown",
+  "occurredAt": "2026-11-28T16:55:00Z"
+}

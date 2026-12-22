@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: order-service
+  jpa:
+    open-in-view: false
+  task:
+    scheduling:
+      pool:
+        size: 2
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:order-service}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+app:
+  kafka:
+    topics:
+      order-events: ${ORDERS_KAFKA_TOPIC:order-events}
+      payment-results: ${PAYMENT_RESULTS_TOPIC:payment-results}
+      payment-results-dlt: ${PAYMENT_RESULTS_DLT_TOPIC:payment-results.DLT}
+  outbox:
+    poll-interval: ${OUTBOX_POLL_INTERVAL:5s}
+    batch-size: ${OUTBOX_BATCH_SIZE:100}
+    send-timeout: ${OUTBOX_SEND_TIMEOUT:10s}
+    retry-base-delay: ${OUTBOX_RETRY_BASE_DELAY:5s}
+    retry-max-delay: ${OUTBOX_RETRY_MAX_DELAY:5m}
+    dead-letter-after: ${OUTBOX_DEAD_LETTER_AFTER:1h}
+    dead-letter-after-attempts: ${OUTBOX_DEAD_LETTER_AFTER_ATTEMPTS:50}
+    claim-lease: ${OUTBOX_CLAIM_LEASE:1m}
+  order:
+    pending-alert-enabled: ${ORDER_PENDING_ALERT_ENABLED:true}
+    pending-alert-after: ${ORDER_PENDING_ALERT_AFTER:15m}
+    pending-alert-poll-interval: ${ORDER_PENDING_ALERT_POLL_INTERVAL:1m}
+    timeout-batch-size: ${ORDER_TIMEOUT_BATCH_SIZE:100}
+  catalog:
+    mode: ${PRODUCT_CATALOG_MODE:http}
+    allow-stub: ${PRODUCT_CATALOG_ALLOW_STUB:false}
+    base-url: ${PRODUCT_SERVICE_URL:http://localhost:8086}
+    connect-timeout: ${PRODUCT_SERVICE_CONNECT_TIMEOUT:2s}
+    request-timeout: ${PRODUCT_SERVICE_REQUEST_TIMEOUT:4s}
+  inventory:
+    mode: ${INVENTORY_MODE:http}
+    allow-stub: ${INVENTORY_ALLOW_STUB:false}
+    base-url: ${INVENTORY_SERVICE_URL:${PRODUCT_SERVICE_URL:http://localhost:8086}}
+    connect-timeout: ${INVENTORY_CONNECT_TIMEOUT:2s}
+    request-timeout: ${INVENTORY_REQUEST_TIMEOUT:4s}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2s

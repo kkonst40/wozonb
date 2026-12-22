@@ -1,0 +1,5 @@
+app:
+  seller:
+    auth-token: local-dev-token
+  auth:
+    bcrypt-strength: 4

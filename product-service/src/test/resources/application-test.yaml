@@ -1,0 +1,4 @@
+app:
+  seller-directory:
+    mode: stub
+    allow-stub: true

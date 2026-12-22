@@ -1,0 +1,16 @@
+app:
+  gateway:
+    mode: stub
+    stub:
+      fail-first-attempts: 0
+  retry:
+    poll-interval: 50ms
+    base-delay: 50ms
+    max-delay: 200ms
+    processing-lease: 1s
+    gateway-attempt-budget: 100ms
+    reconciliation-poll-interval: 50ms
+    reconciliation-retry-base-delay: 50ms
+    reconciliation-retry-max-delay: 200ms
+  outbox:
+    poll-interval: 50ms

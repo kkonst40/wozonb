@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo PSP — привязка карты</title>
+  <style>
+    :root { color-scheme: light; --bg: #f3f5f8; --card: #ffffff; --text: #17202a; --muted: #627182; --border: #d8dee6; --accent: #1f6feb; --danger: #b42318; --success: #157347; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; padding: 28px 16px; }
+    main { width: 100%; max-width: 460px; }
+    .psp-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: 0 8px 30px rgba(23, 32, 42, .08); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #7a4b00; background: #fff1c2; border-radius: 999px; padding: 3px 9px; }
+    h1 { margin: 10px 0 4px; font-size: 22px; }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
+    input[type="text"], input[type="password"], input[type="number"] { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; font: inherit; color: var(--text); background: #fff; }
+    input:focus { outline: 2px solid rgba(31, 111, 235, .25); border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .consent { display: flex; gap: 9px; align-items: flex-start; margin: 16px 0; font-size: 13px; color: var(--muted); }
+    .consent input { margin-top: 3px; }
+    button { width: 100%; border: 0; border-radius: 8px; padding: 11px 14px; font: inherit; font-weight: 650; cursor: pointer; background: var(--accent); color: #fff; margin-top: 10px; }
+    button.secondary { background: #eef2f6; color: var(--text); }
+    button:disabled { opacity: .55; cursor: wait; }
+    .alert { border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: 13px; }
+    .alert.error { background: #fef3f2; color: var(--danger); border: 1px solid #fecdca; }
+    .alert.info { background: #eff6ff; color: #1849a9; border: 1px solid #b2ddff; }
+    details { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+    summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    details ul { padding-left: 18px; margin: 8px 0 0; }
+    details li { margin-bottom: 4px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #f1f4f8; padding: 2px 5px; border-radius: 4px; word-break: break-all; }
+    .result-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 12px 0; background: #f8fafc; }
+    .token-box { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px; }
+    .token-box code { flex: 1; padding: 7px 8px; }
+    .copy-btn { width: auto; margin: 0; padding: 7px 10px; font-size: 12px; background: #eef2f6; color: var(--text); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="psp-card">
+    <span class="badge">DEMO PSP · HOSTED PAGE</span>
+    <h1>Привязка карты</h1>
+    <p class="muted">Это страница внешнего платёжного шлюза. Данные карты вводятся только здесь и не передаются в магазин.</p>
+    <div id="customer-line" class="muted"></div>
+    <div id="config-error" class="alert error hidden"></div>
+
+    <form id="card-form" novalidate>
+      <label for="number">Номер карты</label>
+      <input id="number" name="number" type="text" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="4242 4242 4242 4242" required>
+
+      <label for="holder">Имя держателя</label>
+      <input id="holder" name="holder" type="text" autocomplete="cc-name" maxlength="255" placeholder="JOHN DOE" required>
+
+      <div class="row">
+        <div>
+          <label for="exp-month">Месяц (MM)</label>
+          <input id="exp-month" name="expMonth" type="number" inputmode="numeric" min="1" max="12" placeholder="12" required>
+        </div>
+        <div>
+          <label for="exp-year">Год (YYYY)</label>
+          <input id="exp-year" name="expYear" type="number" inputmode="numeric" min="2000" max="2100" placeholder="2030" required>
+        </div>
+      </div>
+
+      <label for="cvv">CVV</label>
+      <input id="cvv" name="cvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="123" required>
+
+      <label class="consent">
+        <input id="mandate" type="checkbox" required>
+        <span>Я согласен на сохранение карты для будущих списаний (mandate UNSCHEDULED). <span id="terms-label"></span></span>
+      </label>
+
+      <div id="form-error" class="alert error hidden"></div>
+      <button id="submit-btn" type="submit">Привязать карту</button>
+    </form>
+
+    <section id="challenge-step" class="hidden">
+      <h2>Подтверждение 3DS</h2>
+      <p class="muted">Для привязки карты требуется подтвердить операцию. Это симуляция обязательной 3DS-проверки на стороне шлюза.</p>
+      <div id="challenge-card" class="result-card"></div>
+      <div id="challenge-error" class="alert error hidden"></div>
+      <button id="confirm-3ds" type="button">Подтвердить 3DS</button>
+    </section>
+
+    <section id="result-step" class="hidden">
+      <h2>Карта привязана</h2>
+      <div id="result-card" class="result-card"></div>
+      <label>Токен способа оплаты (paymentMethodId)</label>
+      <div class="token-box">
+        <code id="result-token"></code>
+        <button id="copy-btn" class="copy-btn" type="button">Копировать</button>
+      </div>
+      <p id="delivery-note" class="muted"></p>
+      <button id="close-window" class="secondary hidden" type="button">Закрыть окно</button>
+    </section>
+
+    <details>
+      <summary>Тестовые карты</summary>
+      <ul>
+        <li><code>4242424242424242</code> — Visa, успешная привязка и оплата</li>
+        <li><code>5555555555554444</code> — Mastercard, успешная привязка и оплата</li>
+        <li><code>4000000000000002</code> — привязка успешна, списание будет отклонено</li>
+      </ul>
+      <p class="muted">Для любой карты при привязке требуется подтверждение 3DS. Срок действия — любой будущий, CVV — 3–4 цифры.</p>
+    </details>
+  </div>
+</main>
+
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const customerId = (params.get('customerId') || '').trim();
+  const termsVersion = (params.get('termsVersion') || '2026-12').trim() || '2026-12';
+  const returnUrl = (params.get('returnUrl') || '').trim();
+  const targetOrigin = (params.get('origin') || '*').trim() || '*';
+
+  const byId = (id) => document.getElementById(id);
+  const form = byId('card-form');
+  const formError = byId('form-error');
+  const configError = byId('config-error');
+  let pendingChallenge = null;
+  let submitting = false;
+  const idempotencyKey = 'hosted:' + (window.crypto && crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + '-' + Math.random().toString(16).slice(2));
+
+  byId('terms-label').textContent = 'Условия: ' + termsVersion + '.';
+  byId('customer-line').textContent = customerId ? 'Покупатель: ' + customerId : '';
+
+  if (!customerId) {
+    configError.textContent = 'В адресе страницы нет customerId. Откройте hosted-страницу из приложения.';
+    configError.classList.remove('hidden');
+    form.classList.add('hidden');
+    return;
+  }
+
+  function showError(element, message) {
+    element.textContent = message || 'Не удалось выполнить операцию';
+    element.classList.remove('hidden');
+  }
+
+  function hideError(element) {
+    element.textContent = '';
+    element.classList.add('hidden');
+  }
+
+  function digitsOnly(value) {
+    return (value || '').replace(/\D/g, '');
+  }
+
+  byId('number').addEventListener('input', (event) => {
+    const digits = digitsOnly(event.target.value).slice(0, 19);
+    event.target.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  });
+  byId('cvv').addEventListener('input', (event) => {
+    event.target.value = digitsOnly(event.target.value).slice(0, 4);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+    hideError(formError);
+
+    const number = digitsOnly(byId('number').value);
+    const holder = byId('holder').value.trim();
+    const expMonth = Number(byId('exp-month').value);
+    const expYear = Number(byId('exp-year').value);
+    const cvv = digitsOnly(byId('cvv').value);
+    if (!number || !holder || !expMonth || !expYear || !cvv) {
+      showError(formError, 'Заполните все поля карты.');
+      return;
+    }
+    if (!byId('mandate').checked) {
+      showError(formError, 'Нужно согласие на сохранение карты.');
+      return;
+    }
+
+    submitting = true;
+    byId('submit-btn').disabled = true;
+    try {
+      const response = await fetch('/hosted/api/payment_methods', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify({
+          customerId,
+          card: { number, expMonth, expYear, cvv, holder },
+          mandate: { type: 'UNSCHEDULED', termsVersion },
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showError(formError, (data.error && data.error.message) || ('Ошибка шлюза: HTTP ' + response.status));
+        return;
+      }
+      if (data.status === 'REQUIRES_ACTION' && data.challenge && data.challenge.challengeId) {
+        pendingChallenge = {
+          paymentMethodId: data.paymentMethodId,
+          challengeId: data.challenge.challengeId,
+          card: data.card,
+        };
+        form.classList.add('hidden');
+        byId('challenge-step').classList.remove('hidden');
+        byId('challenge-card').textContent = cardLabel(data.card);
+        return;
+      }
+      finish(data);
+    } catch (error) {
+      showError(formError, 'Сеть недоступна. Проверьте, что платёжный шлюз запущен.');
+    } finally {
+      submitting = false;
+      byId('submit-btn').disabled = false;
+    }
+  });
+
+  byId('confirm-3ds').addEventListener('click', async () => {
+    if (!pendingChallenge || submitting) return;
+    submitting = true;
+    byId('confirm-3ds').disabled = true;
+    hideError(byId('challenge-error'));
+    try {
+      const response = await fetch('/hosted/api/payment_methods/' + encodeURIComponent(pendingChallenge.paymentMethodId) + '/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ challengeId: pendingChallenge.challengeId }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showError(byId('challenge-error'), (data.error && data.error.message) || ('Ошибка 3DS: HTTP ' + response.status));
+        return;
+      }
+      finish(data);
+    } catch (error) {
+      showError(byId('challenge-error'), 'Сеть недоступна. Попробуйте подтвердить 3DS ещё раз.');
+    } finally {
+      submitting = false;
+      byId('confirm-3ds').disabled = false;
+    }
+  });
+
+  function cardLabel(card) {
+    if (!card) return '';
+    const brand = card.brand ? String(card.brand).toUpperCase() : 'CARD';
+    return brand + ' •••• ' + (card.last4 || '****') + (card.expMonth && card.expYear ? ' · ' + String(card.expMonth).padStart(2, '0') + '/' + card.expYear : '');
+  }
+
+  function finish(data) {
+    form.classList.add('hidden');
+    byId('challenge-step').classList.add('hidden');
+    byId('result-step').classList.remove('hidden');
+    byId('result-card').textContent = cardLabel(data.card);
+    byId('result-token').textContent = data.paymentMethodId;
+
+    const message = {
+      type: 'psp.payment_method',
+      providerPaymentMethodId: data.paymentMethodId,
+      status: data.status,
+    };
+
+    if (returnUrl) {
+      try {
+        const url = new URL(returnUrl, window.location.href);
+        if (url.protocol === 'http:' || url.protocol === 'https:') {
+          url.searchParams.set('providerPaymentMethodId', data.paymentMethodId);
+          url.searchParams.set('status', data.status);
+          window.location.assign(url.toString());
+          return;
+        }
+      } catch (error) {
+        // Ignore an invalid/malicious returnUrl and keep the token on this page.
+      }
+    }
+
+    let delivered = false;
+    if (window.opener && !window.opener.closed) {
+      try {
+        window.opener.postMessage(message, targetOrigin);
+        delivered = true;
+      } catch (error) {
+        delivered = false;
+      }
+    }
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage(message, targetOrigin);
+        delivered = true;
+      } catch (error) {
+        delivered = false;
+      }
+    }
+
+    byId('delivery-note').textContent = delivered
+      ? 'Токен передан приложению. Окно можно закрыть.'
+      : 'Скопируйте paymentMethodId и передайте его в приложение.';
+    byId('close-window').classList.toggle('hidden', !(window.opener && !window.opener.closed));
+  }
+
+  byId('copy-btn').addEventListener('click', async () => {
+    const token = byId('result-token').textContent;
+    try {
+      await navigator.clipboard.writeText(token);
+      byId('copy-btn').textContent = 'Скопировано';
+    } catch (error) {
+      byId('copy-btn').textContent = 'Выделите вручную';
+    }
+  });
+
+  byId('close-window').addEventListener('click', () => window.close());
+})();
+</script>
+</body>
+</html>

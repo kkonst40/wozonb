@@ -1,0 +1,5 @@
+app:
+  customer:
+    auth-token: local-dev-token
+  auth:
+    bcrypt-strength: 4

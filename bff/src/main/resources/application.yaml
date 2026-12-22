@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: bff
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: 8080
+
+app:
+  bff:
+    session-secret: ${BFF_SESSION_SECRET:local-dev-bff-session-secret-change-me}
+    session-ttl: ${BFF_SESSION_TTL:7d}
+    cookie-secure: ${BFF_COOKIE_SECURE:false}
+    admin-token: ${BFF_ADMIN_TOKEN:local-admin-token}
+    allowed-origins: ${BFF_ALLOWED_ORIGINS:http://localhost:5173}
+    mandate-terms-version: ${BFF_MANDATE_TERMS_VERSION:2026-12}
+    jwt-secret: ${BFF_JWT_SECRET:local-dev-bff-jwt-secret-change-me-32-bytes}
+    access-token-ttl: ${BFF_ACCESS_TOKEN_TTL:15m}
+    refresh-token-ttl: ${BFF_REFRESH_TOKEN_TTL:7d}
+  upstream:
+    connect-timeout: ${BFF_UPSTREAM_CONNECT_TIMEOUT:2s}
+    request-timeout: ${BFF_UPSTREAM_REQUEST_TIMEOUT:5s}
+    customer:
+      base-url: ${CUSTOMER_SERVICE_URL:http://localhost:8085}
+      token: ${CUSTOMER_SERVICE_TOKEN:local-dev-token}
+    seller:
+      base-url: ${SELLER_SERVICE_URL:http://localhost:8089}
+      token: ${SELLER_SERVICE_TOKEN:local-dev-token}
+    product:
+      base-url: ${PRODUCT_SERVICE_URL:http://localhost:8086}
+    order:
+      base-url: ${ORDER_SERVICE_URL:http://localhost:8080}
+    payment:
+      base-url: ${PAYMENT_SERVICE_URL:http://localhost:8081}
+      admin-token: ${PAYMENT_SERVICE_ADMIN_TOKEN:local-dev-token}
+    notification:
+      base-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8083}
+    cart:
+      base-url: ${CART_SERVICE_URL:http://localhost:8088}
+      token: ${CART_SERVICE_TOKEN:local-dev-token}
+    media:
+      base-url: ${MEDIA_SERVICE_URL:http://localhost:8090}
+      token: ${MEDIA_SERVICE_TOKEN:local-dev-token}
+      connect-timeout: ${MEDIA_SERVICE_CONNECT_TIMEOUT:2s}
+      request-timeout: ${MEDIA_SERVICE_REQUEST_TIMEOUT:20s}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2s

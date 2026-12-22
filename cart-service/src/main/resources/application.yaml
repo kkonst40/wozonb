@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: cart-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/cartdb}
+    username: ${SPRING_DATASOURCE_USERNAME:myuser}
+    password: ${SPRING_DATASOURCE_PASSWORD:secret}
+
+app:
+  cart:
+    auth-token: ${CART_SERVICE_TOKEN:local-dev-token}
+    ttl: ${CART_TTL:30d}
+    cleanup-enabled: ${CART_CLEANUP_ENABLED:true}
+    cleanup-interval: ${CART_CLEANUP_INTERVAL:1h}
+    cleanup-batch-size: ${CART_CLEANUP_BATCH_SIZE:200}
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2s

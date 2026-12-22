@@ -1,0 +1,326 @@
+groups:
+  - name: service-metric-aliases
+    interval: 15s
+    rules:
+      # Micrometer 1.18 / prometheus-metrics reserves the "_created" suffix and strips it,
+      # so the Micrometer counters orders.created / payments.created / notifications.created
+      # / customers.created are exported as <prefix>_total. These recording rules expose
+      # the canonical names required by the metric catalogue and used by dashboards/alerts.
+      - record: orders_created_total
+        expr: orders_total
+      - record: payments_created_total
+        expr: payments_total
+      - record: notifications_created_total
+        expr: notifications_total
+      - record: customers_created_total
+        expr: customers_total
+      - record: sellers_created_total
+        expr: sellers_total
+
+  - name: order-payment-services
+    rules:
+      - alert: OrderServiceDown
+        expr: up{job="order-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "order-service target is down"
+          description: "Prometheus cannot scrape order-service for more than 2 minutes."
+
+      - alert: PaymentServiceDown
+        expr: up{job="payment-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "payment-service target is down"
+          description: "Prometheus cannot scrape payment-service for more than 2 minutes."
+
+      - alert: NotificationServiceDown
+        expr: up{job="notification-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "notification-service target is down"
+          description: "Prometheus cannot scrape notification-service for more than 2 minutes."
+
+      - alert: ProductServiceDown
+        expr: up{job="product-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "product-service target is down"
+          description: "Prometheus cannot scrape product-service for more than 2 minutes."
+
+      - alert: CustomerServiceDown
+        expr: up{job="customer-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "customer-service target is down"
+          description: "Prometheus cannot scrape customer-service for more than 2 minutes."
+
+      - alert: SellerServiceDown
+        expr: up{job="seller-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "seller-service target is down"
+          description: "Prometheus cannot scrape seller-service for more than 2 minutes."
+
+      - alert: CartServiceDown
+        expr: up{job="cart-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "cart-service target is down"
+          description: "Prometheus cannot scrape cart-service for more than 2 minutes."
+
+      - alert: BffServiceDown
+        expr: up{job="bff"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "bff target is down"
+          description: "Prometheus cannot scrape bff for more than 2 minutes."
+
+      - alert: MediaServiceDown
+        expr: up{job="media-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "media-service target is down"
+          description: "Prometheus cannot scrape media-service for more than 2 minutes."
+
+      - alert: OrderServiceHttp5xx
+        expr: sum(rate(http_server_requests_seconds_count{job="order-service",status=~"5.."}[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "order-service returns HTTP 5xx"
+          description: "order-service has a non-zero 5xx rate over the last 5 minutes."
+
+      - alert: OrderServiceHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="order-service"}[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "order-service p95 latency is above 1s"
+          description: "p95 HTTP latency of order-service has been above 1s for 10 minutes."
+
+      - alert: OrderOutboxBacklog
+        expr: orders_outbox_pending > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "order-service outbox backlog"
+          description: "More than 100 order outbox events are unpublished for 10 minutes."
+
+      - alert: OrderOutboxPublishFailures
+        expr: rate(orders_outbox_publish_failures_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "order-service outbox publish failures"
+          description: "order-service fails to publish outbox events to Kafka."
+
+      - alert: OrderPaymentConflict
+        expr: increase(orders_payment_conflicts_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "payment result conflicts with terminal order status"
+          description: "A PaymentResult conflicts with an already terminal order."
+
+      - alert: OrderPaymentConflictOpen
+        expr: orders_payment_conflicts_open > 0
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "unresolved payment conflicts"
+          description: "There are unresolved payment conflicts older than 15 minutes."
+
+      - alert: OrderPaymentDlt
+        expr: increase(orders_payment_dlt_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PaymentResult routed to DLT"
+          description: "A payment result could not be processed and was sent to payment-results.DLT."
+
+      - alert: OrderPaymentDltFailure
+        expr: increase(orders_payment_dlt_failures_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PaymentResult DLT publish failed"
+          description: "order-service could not publish a payment result to payment-results.DLT."
+
+      - alert: OrderOutboxDeadLetter
+        expr: orders_outbox_dead_letter > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "order-service outbox dead letter"
+          description: "There are events in outbox_dead_letter."
+
+      - alert: OrderOutboxOldestPending
+        expr: orders_outbox_oldest_pending_age_seconds > 900
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "order-service outbox backlog is old"
+          description: "The oldest unpublished outbox event is older than 15 minutes."
+
+      - alert: StalePendingOrders
+        expr: orders_pending_stale > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "orders are waiting for a terminal payment result"
+          description: "At least one order has remained PENDING beyond the configured alert threshold."
+
+      - alert: PaymentOutboxBacklog
+        expr: payments_outbox_pending > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "payment-service outbox backlog"
+          description: "More than 100 payment result outbox events are unpublished for 10 minutes."
+
+      - alert: PaymentOutboxPublishFailures
+        expr: rate(payments_outbox_publish_failures_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "payment-service outbox publish failures"
+          description: "payment-service fails to publish payment result events to Kafka."
+
+      - alert: PaymentReconciliationPending
+        expr: payments_reconciliation_pending > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "payment outcome requires reconciliation"
+          description: "At least one payment has an ambiguous gateway outcome and must be reconciled."
+
+      - alert: PaymentManualReconciliationPending
+        expr: payments_manual_reconciliation_pending > 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "payments require manual reconciliation"
+          description: "At least one payment has exhausted automatic reconciliation and is waiting for support."
+
+      - alert: PaymentManualReconciliationOld
+        expr: payments_manual_reconciliation_oldest_age_seconds > 3600
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "manual reconciliation backlog is old"
+          description: "The oldest payment awaiting manual reconciliation is older than 1 hour."
+
+      - alert: PaymentAutoReconciliationExhausted
+        expr: increase(payments_auto_reconciliation_exhausted_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "automatic payment reconciliation exhausted"
+          description: "A payment exhausted automatic reconciliation attempts and moved to manual review."
+
+      - alert: PaymentReconcilingStuck
+        expr: payments_reconciling_stuck > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "payments stuck in RECONCILING"
+          description: "At least one payment has been RECONCILING longer than the processing lease."
+
+      - alert: PaymentGatewayTransientErrors
+        expr: rate(payments_gateway_requests_total{result="transient_error"}[5m]) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "payment gateway transient errors"
+          description: "The payment gateway returns transient errors more than 0.1 times per second."
+
+      - alert: NotificationOutboxBacklog
+        expr: notifications_outbox_pending > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "notification-service outbox backlog"
+          description: "More than 100 notification outbox events are unpublished for 10 minutes."
+
+      - alert: NotificationOutboxPublishFailures
+        expr: rate(notifications_outbox_publish_failures_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "notification-service outbox publish failures"
+          description: "notification-service fails to publish notification events to Kafka."
+
+      - alert: NotificationDeliveryFailures
+        expr: rate(notifications_processing_failed_total[5m]) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "notification delivery failures"
+          description: "notification-service fails to deliver notifications."
+
+      - alert: ProductInventoryConflict
+        expr: increase(products_inventory_conflicts_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "product-service reported an inventory conflict"
+          description: "A payment result conflicts with the stock reservation state."
+
+      - alert: ProductInventoryConflictOpen
+        expr: products_inventory_conflicts_open > 0
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "unresolved inventory conflicts"
+          description: "There are inventory conflicts older than 15 minutes."
+
+      - alert: DatabaseConnectionPoolWaiting
+        expr: hikaricp_connections_pending > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "database connection pool is saturated"
+          description: "Requests are waiting for a database connection for 5 minutes."

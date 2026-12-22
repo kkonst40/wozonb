@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: "Workspace services"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /otel-lgtm/grafana-dashboards/services
+      foldersFromFilesStructure: false

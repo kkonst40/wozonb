@@ -1,0 +1,4 @@
+app:
+  cart:
+    auth-token: local-dev-token
+    cleanup-enabled: false

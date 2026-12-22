@@ -1,0 +1,475 @@
+{
+  "uid": "order-payment-overview",
+  "title": "Order, Payment, Notification, Product, Seller, Customer, Cart, Media & BFF Services",
+  "tags": ["order-service", "payment-service", "notification-service", "product-service", "seller-service", "customer-service", "cart-service", "media-service", "bff", "prometheus"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Services up",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "up{job=~\"order-service|payment-service|notification-service|product-service|seller-service|customer-service|cart-service|media-service|bff\"}", "legendFormat": "{{job}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Unpublished outbox events",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "orders_outbox_pending", "legendFormat": "orders" },
+        { "refId": "B", "expr": "payments_outbox_pending", "legendFormat": "payments" },
+        { "refId": "C", "expr": "notifications_outbox_pending", "legendFormat": "notifications" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "HTTP RPS",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job) (rate(http_server_requests_seconds_count[5m]))", "legendFormat": "{{job}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "HTTP 5xx rate",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job) (rate(http_server_requests_seconds_count{status=~\"5..\"}[5m]))", "legendFormat": "{{job}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "HTTP p95 latency",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, job) (rate(http_server_requests_seconds_bucket[5m])))", "legendFormat": "{{job}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "HTTP p99 latency",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.99, sum by (le, job) (rate(http_server_requests_seconds_bucket[5m])))", "legendFormat": "{{job}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "JVM heap used",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 22 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job) (jvm_memory_used_bytes{area=\"heap\"})", "legendFormat": "{{job}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "GC pause (avg)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 22 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job) (rate(jvm_gc_pause_seconds_sum[5m])) / sum by (job) (rate(jvm_gc_pause_seconds_count[5m]))", "legendFormat": "{{job}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Hikari active connections",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 30 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "hikaricp_connections_active", "legendFormat": "{{job}} / {{pool}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Hikari pending connections",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 30 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "hikaricp_connections_pending", "legendFormat": "{{job}} / {{pool}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Kafka consumer lag (max)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 38 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "kafka_consumer_fetch_manager_records_lag_max", "legendFormat": "{{job}} / {{client_id}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Orders created rate",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 38 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(orders_created_total[5m]))", "legendFormat": "orders created" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Order payment results by outcome",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 46 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (status, outcome) (rate(orders_payment_results_total[5m]))", "legendFormat": "{{status}} / {{outcome}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Orders outbox publish failures",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 46 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (event_type, error_type) (rate(orders_outbox_publish_failures_total[5m]))", "legendFormat": "{{event_type}} / {{error_type}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Payments created rate",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 54 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(payments_created_total[5m]))", "legendFormat": "payments created" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Gateway requests by result",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 54 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (result) (rate(payments_gateway_requests_total[5m]))", "legendFormat": "{{result}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Payments completed by status",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 62 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (status) (rate(payments_processing_completed_total[5m]))", "legendFormat": "{{status}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Payments failed by reason",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 62 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (reason) (rate(payments_processing_failed_total[5m]))", "legendFormat": "{{reason}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Payments outbox pending",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 70 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "payments_outbox_pending", "legendFormat": "pending" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Payments outbox publish failures",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 70 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (event_type, error_type) (rate(payments_outbox_publish_failures_total[5m]))", "legendFormat": "{{event_type}} / {{error_type}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "Notification service",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 78 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Notifications created by type",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 79 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (type) (rate(notifications_created_total[5m]))", "legendFormat": "{{type}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Notification delivery outcomes",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 79 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (status) (rate(notifications_processing_completed_total[5m]))", "legendFormat": "{{status}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Notification delivery failures by reason",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 87 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (reason) (rate(notifications_processing_failed_total[5m]))", "legendFormat": "{{reason}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "Notification gateway requests by result",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 87 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (result) (rate(notifications_gateway_requests_total[5m]))", "legendFormat": "{{result}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Notification gateway avg latency",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 95 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(notifications_gateway_request_duration_seconds_sum[5m])) / sum(rate(notifications_gateway_request_duration_seconds_count[5m]))", "legendFormat": "avg" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 27,
+      "type": "timeseries",
+      "title": "Notification retries scheduled",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 95 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(notifications_retry_scheduled_total[5m]))", "legendFormat": "retries" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 28,
+      "type": "timeseries",
+      "title": "Sellers created rate",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 103 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(sellers_created_total[5m]))", "legendFormat": "sellers created" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 29,
+      "type": "timeseries",
+      "title": "Seller lookups by result",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 103 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (result) (rate(sellers_lookup_total[5m]))", "legendFormat": "{{result}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 30,
+      "type": "row",
+      "title": "Media, Product, Customer, Cart & BFF",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 111 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Media uploads by entity and result",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 112 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (entity, result) (rate(media_uploads_total[5m]))", "legendFormat": "{{entity}} / {{result}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "Media variants generated by variant",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 112 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (variant) (rate(media_variants_generated_total[5m]))", "legendFormat": "{{variant}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Media deletes by entity",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 120 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (entity) (rate(media_deletes_total[5m]))", "legendFormat": "{{entity}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 34,
+      "type": "timeseries",
+      "title": "Product stock reservations by result",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 120 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (result) (rate(products_stock_reservations_total[5m]))", "legendFormat": "{{result}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 35,
+      "type": "timeseries",
+      "title": "Product stock confirmations and releases",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 128 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (result) (rate(products_stock_confirmations_total[5m]))", "legendFormat": "confirmed / {{result}}" },
+        { "refId": "B", "expr": "sum by (result) (rate(products_stock_releases_total[5m]))", "legendFormat": "released / {{result}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 36,
+      "type": "timeseries",
+      "title": "Product inventory state",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 128 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "products_stock_reservations_active", "legendFormat": "active reservations" },
+        { "refId": "B", "expr": "products_inventory_conflicts_open", "legendFormat": "open conflicts" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 37,
+      "type": "timeseries",
+      "title": "Customers created rate",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 136 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(customers_created_total[5m]))", "legendFormat": "customers created" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 38,
+      "type": "timeseries",
+      "title": "Customer lookups by result",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 136 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (result) (rate(customers_lookup_total[5m]))", "legendFormat": "{{result}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 39,
+      "type": "timeseries",
+      "title": "Cart mutations by action",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 144 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (action) (rate(carts_items_changed_total[5m]))", "legendFormat": "{{action}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 40,
+      "type": "timeseries",
+      "title": "Expired carts removed",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 144 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(carts_expired_total[5m]))", "legendFormat": "expired carts" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 41,
+      "type": "timeseries",
+      "title": "Payment methods bound by status",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 152 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (status) (rate(payments_payment_methods_bound_total[5m]))", "legendFormat": "{{status}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    },
+    {
+      "id": 42,
+      "type": "timeseries",
+      "title": "BFF upstream requests by upstream and result",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 152 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-services" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (upstream, result) (rate(bff_upstream_requests_total[5m]))", "legendFormat": "{{upstream}} / {{result}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] }
+    }
+  ]
+}

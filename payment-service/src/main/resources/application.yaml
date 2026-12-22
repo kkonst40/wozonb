@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: payment-service
+  task:
+    scheduling:
+      pool:
+        size: ${PAYMENT_SCHEDULER_POOL_SIZE:3}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:payment-service}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+app:
+  kafka:
+    topics:
+      order-events: ${ORDERS_KAFKA_TOPIC:order-events}
+      order-events-dlt: ${ORDERS_KAFKA_DLT_TOPIC:order-events.payment.DLT}
+      payment-results: ${PAYMENT_RESULTS_TOPIC:payment-results}
+  outbox:
+    poll-interval: ${PAYMENT_RESULTS_POLL_INTERVAL:1s}
+    claim-lease: ${PAYMENT_RESULTS_CLAIM_LEASE:1m}
+    retry-base-delay: ${PAYMENT_RESULTS_RETRY_BASE_DELAY:1s}
+    retry-max-delay: ${PAYMENT_RESULTS_RETRY_MAX_DELAY:1m}
+    batch-size: ${PAYMENT_RESULTS_BATCH_SIZE:50}
+    send-timeout: ${OUTBOX_SEND_TIMEOUT:10s}
+  retry:
+    poll-interval: ${PAYMENT_RETRY_POLL_INTERVAL:1s}
+    base-delay: ${PAYMENT_RETRY_BASE_DELAY:5s}
+    max-delay: ${PAYMENT_RETRY_MAX_DELAY:1m}
+    processing-lease: ${PAYMENT_RETRY_PROCESSING_LEASE:2m}
+    max-attempts: ${PAYMENT_RETRY_MAX_ATTEMPTS:10}
+    reconciliation-max-attempts: ${PAYMENT_RECONCILIATION_MAX_ATTEMPTS:10}
+    max-duration: ${PAYMENT_RETRY_MAX_DURATION:15m}
+    gateway-attempt-budget: ${PAYMENT_GATEWAY_ATTEMPT_BUDGET:20s}
+    reconciliation-poll-interval: ${PAYMENT_RECONCILIATION_POLL_INTERVAL:1s}
+    reconciliation-retry-base-delay: ${PAYMENT_RECONCILIATION_RETRY_BASE_DELAY:5s}
+    reconciliation-retry-max-delay: ${PAYMENT_RECONCILIATION_RETRY_MAX_DELAY:1m}
+    batch-size: ${PAYMENT_RETRY_BATCH_SIZE:20}
+  gateway:
+    mode: ${PAYMENT_GATEWAY_MODE:http}
+    base-url: ${PAYMENT_GATEWAY_URL:http://localhost:8082}
+    token: ${PAYMENT_GATEWAY_TOKEN:local-dev-token}
+    connect-timeout: ${PAYMENT_GATEWAY_CONNECT_TIMEOUT:2s}
+    request-timeout: ${PAYMENT_GATEWAY_REQUEST_TIMEOUT:6s}
+    stub:
+      fail-first-attempts: ${PAYMENT_STUB_FAIL_FIRST_ATTEMPTS:0}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2s

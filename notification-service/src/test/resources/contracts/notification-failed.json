@@ -1,0 +1,13 @@
+{
+  "eventId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "eventType": "NotificationFailed",
+  "notificationId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+  "orderId": "22222222-2222-2222-2222-222222222222",
+  "customerId": "33333333-3333-3333-3333-333333333333",
+  "type": "PAYMENT_FAILED",
+  "channel": "EMAIL",
+  "recipient": "customer-33333333-3333-3333-3333-333333333333@example.com",
+  "status": "FAILED",
+  "failureReason": "Provider unavailable",
+  "occurredAt": "2026-11-28T16:57:00Z"
+}

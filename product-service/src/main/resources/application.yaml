@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: product-service
+  jpa:
+    open-in-view: false
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/productdb}
+    username: ${SPRING_DATASOURCE_USERNAME:myuser}
+    password: ${SPRING_DATASOURCE_PASSWORD:secret}
+  task:
+    scheduling:
+      pool:
+        size: 2
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:product-service-inventory}
+      auto-offset-reset: latest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+app:
+  kafka:
+    topics:
+      payment-results: ${PAYMENT_RESULTS_TOPIC:payment-results}
+      payment-results-dlt: ${PAYMENT_RESULTS_INVENTORY_DLT_TOPIC:payment-results.inventory.DLT}
+  seller-directory:
+    mode: ${SELLER_DIRECTORY_MODE:http}
+    allow-stub: ${SELLER_DIRECTORY_ALLOW_STUB:false}
+    base-url: ${SELLER_SERVICE_URL:http://localhost:8089}
+    token: ${SELLER_SERVICE_TOKEN:local-dev-token}
+    connect-timeout: ${SELLER_SERVICE_CONNECT_TIMEOUT:2s}
+    request-timeout: ${SELLER_SERVICE_REQUEST_TIMEOUT:4s}
+  inventory:
+    reservation-ttl: ${INVENTORY_RESERVATION_TTL:30m}
+    expiry-enabled: ${INVENTORY_EXPIRY_ENABLED:true}
+    expiry-sweep-interval: ${INVENTORY_EXPIRY_SWEEP_INTERVAL:30s}
+    expiry-batch-size: ${INVENTORY_EXPIRY_BATCH_SIZE:100}
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2s

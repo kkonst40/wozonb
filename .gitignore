@@ -1,0 +1,21 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+.opencode/
+
+# Maven
+target/
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
+
+# Go mocks
+external-services/**/data/
+*.exe
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

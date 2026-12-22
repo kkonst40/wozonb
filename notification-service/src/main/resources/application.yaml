@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: notification-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:notification-service}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+app:
+  kafka:
+    topics:
+      order-events: ${ORDERS_KAFKA_TOPIC:order-events}
+      payment-results: ${PAYMENT_RESULTS_TOPIC:payment-results}
+      notification-events: ${NOTIFICATION_EVENTS_TOPIC:notification-events}
+      order-events-dlt: ${ORDERS_NOTIFICATION_DLT_TOPIC:order-events.notification.DLT}
+      payment-results-dlt: ${PAYMENT_RESULTS_NOTIFICATION_DLT_TOPIC:payment-results.notification.DLT}
+  outbox:
+    poll-interval: ${NOTIFICATION_OUTBOX_POLL_INTERVAL:1s}
+    claim-lease: ${NOTIFICATION_OUTBOX_CLAIM_LEASE:1m}
+    retry-base-delay: ${NOTIFICATION_OUTBOX_RETRY_BASE_DELAY:1s}
+    retry-max-delay: ${NOTIFICATION_OUTBOX_RETRY_MAX_DELAY:1m}
+    batch-size: ${NOTIFICATION_OUTBOX_BATCH_SIZE:50}
+    send-timeout: ${OUTBOX_SEND_TIMEOUT:10s}
+  retry:
+    poll-interval: ${NOTIFICATION_RETRY_POLL_INTERVAL:1s}
+    base-delay: ${NOTIFICATION_RETRY_BASE_DELAY:5s}
+    max-delay: ${NOTIFICATION_RETRY_MAX_DELAY:1h}
+    processing-lease: ${NOTIFICATION_RETRY_PROCESSING_LEASE:2m}
+    max-attempts: ${NOTIFICATION_RETRY_MAX_ATTEMPTS:10}
+    batch-size: ${NOTIFICATION_RETRY_BATCH_SIZE:20}
+  gateway:
+    mode: ${NOTIFICATION_GATEWAY_MODE:http}
+    base-url: ${NOTIFICATION_GATEWAY_URL:http://localhost:8084}
+    token: ${NOTIFICATION_GATEWAY_TOKEN:local-dev-token}
+    connect-timeout: ${NOTIFICATION_GATEWAY_CONNECT_TIMEOUT:2s}
+    request-timeout: ${NOTIFICATION_GATEWAY_REQUEST_TIMEOUT:6s}
+    stub:
+      fail-first-attempts: ${NOTIFICATION_STUB_FAIL_FIRST_ATTEMPTS:0}
+  customer:
+    mode: ${CUSTOMER_SERVICE_MODE:http}
+    base-url: ${CUSTOMER_SERVICE_URL:http://localhost:8085}
+    token: ${CUSTOMER_SERVICE_TOKEN:local-dev-token}
+    connect-timeout: ${CUSTOMER_SERVICE_CONNECT_TIMEOUT:2s}
+    request-timeout: ${CUSTOMER_SERVICE_REQUEST_TIMEOUT:6s}
+  notification:
+    from-address: ${NOTIFICATION_FROM_ADDRESS:no-reply@example.com}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2s

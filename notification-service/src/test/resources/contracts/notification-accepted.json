@@ -1,0 +1,13 @@
+{
+  "eventId": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+  "eventType": "NotificationAccepted",
+  "notificationId": "dddddddd-dddd-dddd-dddd-dddddddddddd",
+  "orderId": "22222222-2222-2222-2222-222222222222",
+  "customerId": "33333333-3333-3333-3333-333333333333",
+  "type": "PAYMENT_SUCCEEDED",
+  "channel": "EMAIL",
+  "recipient": "customer-33333333-3333-3333-3333-333333333333@example.com",
+  "status": "ACCEPTED",
+  "failureReason": null,
+  "occurredAt": "2026-11-28T16:56:00Z"
+}

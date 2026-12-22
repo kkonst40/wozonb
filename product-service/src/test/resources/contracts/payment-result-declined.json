@@ -1,0 +1,13 @@
+{
+  "eventId": "77777777-7777-7777-7777-777777777777",
+  "eventType": "PaymentFailed",
+  "paymentId": "66666666-6666-6666-6666-666666666666",
+  "orderId": "22222222-2222-2222-2222-222222222222",
+  "customerId": "33333333-3333-3333-3333-333333333333",
+  "status": "DECLINED",
+  "amount": 42.50,
+  "currency": "USD",
+  "gatewayReference": null,
+  "failureReason": "Payment declined by gateway",
+  "occurredAt": "2026-11-28T16:55:00Z"
+}

@@ -1,0 +1,7 @@
+app:
+  catalog:
+    mode: stub
+    allow-stub: true
+  inventory:
+    mode: stub
+    allow-stub: true

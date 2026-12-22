@@ -1,0 +1,48 @@
+<header class="shell-header">
+  <div class="shell-inner">
+    <a class="brand" routerLink="/">
+      <span class="brand-mark">WO</span>
+      WozonB
+    </a>
+
+    <nav class="nav" aria-label="Основная навигация">
+      <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Каталог
+      </a>
+      <a class="nav-link" routerLink="/cart" routerLinkActive="active">
+        Корзина
+        @if (cart.totalQuantity() > 0) {
+          <span class="nav-badge">{{ cart.totalQuantity() }}</span>
+        }
+      </a>
+      @if (session.customer()) {
+        <a class="nav-link" routerLink="/account" routerLinkActive="active">Кабинет</a>
+      }
+    </nav>
+
+    <div class="session-area">
+      @if (session.customer(); as customer) {
+        <a class="nav-link" routerLink="/account" routerLinkActive="active" [title]="customer.email">
+          @if (customer.avatar) {
+            <img class="avatar-sm" [src]="customer.avatar.thumbUrl" [alt]="customer.name || customer.email" />
+          }
+          {{ customer.name || customer.email }}
+        </a>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="logout()">Выйти</button>
+      } @else {
+        <a class="btn btn-secondary btn-sm" routerLink="/login">Войти</a>
+        <a class="btn btn-sm" routerLink="/register">Регистрация</a>
+      }
+      <a class="nav-link small" routerLink="/seller">Продавцу</a>
+      <a class="nav-link small" routerLink="/admin">Админка</a>
+    </div>
+  </div>
+</header>
+
+<main class="shell-main">
+  <router-outlet />
+</main>
+
+<footer class="shell-footer">
+  WozonB
+</footer>

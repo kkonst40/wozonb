@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: seller-service
+  jpa:
+    open-in-view: false
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sellerdb}
+    username: ${SPRING_DATASOURCE_USERNAME:myuser}
+    password: ${SPRING_DATASOURCE_PASSWORD:secret}
+
+app:
+  seller:
+    auth-token: ${SELLER_SERVICE_TOKEN:local-dev-token}
+  auth:
+    bcrypt-strength: ${AUTH_BCRYPT_STRENGTH:12}
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2s

@@ -1,0 +1,21 @@
+otel:
+  sdk:
+    disabled: true
+
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+app:
+  bff:
+    session-secret: test-session-secret-value
+    session-ttl: 7d
+    cookie-secure: false
+    admin-token: local-admin-token
+    allowed-origins: http://localhost:5173
+    mandate-terms-version: 2026-12
+    jwt-secret: test-bff-jwt-secret-at-least-32-bytes-long
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d

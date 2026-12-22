@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+app:
+  gateway:
+    mode: stub
+    stub:
+      fail-first-attempts: 0
+  customer:
+    mode: stub
+    allow-synthetic: true
+  retry:
+    poll-interval: 50ms
+    base-delay: 50ms
+    max-delay: 200ms
+    processing-lease: 1s
+  outbox:
+    poll-interval: 50ms
+    retry-base-delay: 50ms
+    retry-max-delay: 200ms
