@@ -57,10 +57,10 @@ There is no delete endpoint.
 ## Data
 
 Flyway `V1` creates `sellers` (`password_hash`, `auth_version`) and
-`seller_refresh_sessions` (indexed on `seller_id`, `session_id`, `expires_at`, FK cascade);
-`V2` seeds demo sellers `7777...`, `8888...`, `9999...`, `aaaa...` matching product demo
-catalog `seller_id`s; all demo passwords are `qwerty`. Schema is Flyway-owned; edit in
-place only because no prod data exists, otherwise add the next migration.
+`seller_refresh_sessions` (indexed on `seller_id`, `session_id`, `expires_at`, FK cascade).
+Production migrations contain no demo seed data; integration tests load
+`src/test/resources/db/testdata/V2__seed_test_data.sql` via test-profile Flyway locations
+(`7777...`, `8888...`, `9999...`, `aaaa...`, password `qwerty`).
 
 ## Config
 

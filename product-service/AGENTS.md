@@ -58,10 +58,12 @@ and `docs/contracts/inventory.md`.
 
 ## Data
 
-Flyway `V1` creates `products`; `V2` seeds demo products; `V3` adds immutable
-`seller_id`; `V4` creates `product_stock`, reservations/items, movements, adjustments,
-inbox and conflicts, seeds `on_hand=1_000_000`. Schema is Flyway-owned; add new
-migrations instead of editing applied ones.
+Flyway `V1` creates `products`; `V2` adds immutable `seller_id`; `V3` creates
+`product_stock`, reservations/items, movements, adjustments, inbox and conflicts.
+Production migrations contain no demo seed data; integration tests load
+`src/test/resources/db/testdata/V4__seed_test_data.sql` via test-profile Flyway locations
+(`COFFEE`/`TEA`/`TRAVEL-MUG`, stock 1_000_000). Schema is Flyway-owned; add new migrations
+instead of editing applied ones.
 
 ## Config
 
@@ -77,14 +79,14 @@ Defaults: `SPRING_DATASOURCE_URL`, `KAFKA_BOOTSTRAP_SERVERS`, `PAYMENT_RESULTS_T
 `./mvnw test` (Windows `mvnw.cmd test`). Integration tests use `@ActiveProfiles("test")`
 + `@Import(TestcontainersConfiguration.class)` with `postgres:18`, `apache/kafka-native:4.4.0`,
 `grafana/otel-lgtm:0.41.2`; `application-test.yaml` enables the seller-directory stub
-(accepts any non-null sellerId). Tests share the seeded DB; use unique SKUs/order ids
-and avoid absolute totals. Unit-only: `mvnw.cmd -Dtest=ProductServiceTest,HttpSellerDirectoryClientTest,ProductMapperTest,ProductExceptionHandlerTest test`.
+(accepts any non-null sellerId). Tests share a DB seeded from `db/testdata`; use unique
+SKUs/order ids and avoid absolute totals. Unit-only: `mvnw.cmd -Dtest=ProductServiceTest,HttpSellerDirectoryClientTest,ProductMapperTest,ProductExceptionHandlerTest test`.
 
 ## Gotchas
 
 - SKU is globally unique; `sellerId` is validated against `seller-service` only on
-  `POST` (HTTP client with service Bearer token) and immutable afterwards. Seeded
-  demo seller ids match `seller-service`; real runtime never uses the stub.
+  `POST` (HTTP client with service Bearer token) and immutable afterwards; test
+  fixtures seed matching seller ids and real runtime never uses the stub.
 - `POST` checks duplicate SKU and local fields before calling `seller-service`; an
   unknown seller creates neither product nor stock/movement rows.
 - `PUT` product is full replacement: `active`, `version` and all card fields are

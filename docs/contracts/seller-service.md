@@ -198,16 +198,18 @@ email занят другим продавцом — `409 duplicate_email`. `DEL
 - `V1__create_sellers.sql` — таблица `sellers` (`password_hash`, `auth_version`) и
   таблица `seller_refresh_sessions` (`token_id`, `session_id`, `seller_id`,
   `auth_version`, `expires_at`, `created_at`, `revoked_at`) с индексами.
-- `V2__seed_demo_sellers.sql` — демо-продавцы (пароль `qwerty`, BCrypt), совпадающие
-  с `sellerId` товаров из `product-service`:
-  - `77777777-7777-4777-8777-777777777777` — Demo Seller 7777;
-  - `88888888-8888-4888-8888-888888888888` — Demo Seller 8888;
-  - `99999999-9999-4999-8999-999999999999` — Demo Seller 9999;
-  - `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa` — Demo Seller AAAA.
 
-Для демо миграции `V1`/`V2` были изменены in-place (данных в проде нет; локальные
-volume'ы пересоздаются). Пароль/хеш не возвращаются в `SellerResponse` и не
-логируются.
+Production-миграции не содержат демо-данных. Интеграционные тесты подключают
+тестовые Flyway-локации `classpath:db/testdata` и фикстуру
+`V2__seed_test_data.sql` с продавцами (пароль `qwerty`):
+
+- `77777777-7777-4777-8777-777777777777` — Demo Seller 7777;
+- `88888888-8888-4888-8888-888888888888` — Demo Seller 8888;
+- `99999999-9999-4999-8999-999999999999` — Demo Seller 9999;
+- `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa` — Demo Seller AAAA.
+
+Демо-продавцов для локального стека создаёт скрипт `scripts/seed-demo-data.*`.
+Пароль/хеш не возвращаются в `SellerResponse` и не логируются.
 
 ## Связи с другими сервисами
 

@@ -221,21 +221,19 @@ permanent, `5xx` и сетевые ошибки — transient. Поэтому с
 возвращает `404`. Клиент должен быть создан через `POST /v1/customers` до
 использования его `customerId` в заказе или уведомлении.
 
-Старый JSON-store Go-мока не мигрируется: seed-миграция покрывает демо-клиентов, а
-остальные профили нужно создать через API.
+Старый JSON-store Go-мока не мигрируется: демо-клиентов создаёт скрипт
+`scripts/seed-demo-data.*` через API, а остальные нужно создать через API.
 
 ## Данные и миграции
 
 - `V1__create_customers.sql` — таблица `customers` (`password_hash`, `auth_version`) и
   таблица `customer_refresh_sessions` (`token_id`, `session_id`, `customer_id`,
   `auth_version`, `expires_at`, `created_at`, `revoked_at`) с индексами.
-- `V2__seed_demo_customers.sql` — демо-клиенты с паролем `qwerty` (BCrypt):
-  - `33333333-3333-3333-3333-333333333333`;
-  - `44444444-4444-4444-4444-444444444444`.
 
-Для демо миграции `V1`/`V2` были изменены in-place (данных в проде нет; локальные
-volume'ы пересоздаются). Пароль/хеш не возвращаются в `CustomerResponse` и не
-логируются.
+Production-миграции не содержат демо-данных. Интеграционные тесты подключают
+тестовые Flyway-локации `classpath:db/testdata` и фикстуру
+`V2__seed_test_data.sql` с клиентами `3333...`/`4444...` (пароль `qwerty`).
+Пароль/хеш не возвращаются в `CustomerResponse` и не логируются.
 
 ## Конфигурация
 

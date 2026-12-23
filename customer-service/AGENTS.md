@@ -62,8 +62,9 @@ Base path `/v1/customers`; every endpoint requires
 Flyway `V1` creates `customers` (`password_hash`, `auth_version` default 0) and
 `customer_refresh_sessions` (`token_id` PK, `session_id`, `customer_id` FK cascade,
 `auth_version`, `expires_at`, `created_at`, `revoked_at`, indexes on customer/session/expiry).
-`V2` seeds demo customers `3333...` and `4444...`; demo password is `qwerty` (BCrypt cost 12
-hash). V1/V2 were edited in place for the demo (no prod data; recreate DB volumes).
+Production migrations contain no demo seed data; integration tests load
+`src/test/resources/db/testdata/V2__seed_test_data.sql` via test-profile Flyway
+locations (`3333...`/`4444...`, password `qwerty`).
 
 ## Config
 
